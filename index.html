@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Clock</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark:    #0a0c10;
+            --bg-card:    #111520;
+            --accent:     #00e5ff;
+            --accent-dim: #0077aa;
+            --text-main:  #e8f4ff;
+            --text-muted: #4a6080;
+            --glow:       0 0 30px rgba(0, 229, 255, 0.35);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Subtle animated grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            animation: gridMove 18s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0%   { background-position: 0 0; }
+            100% { background-position: 48px 48px; }
+        }
+
+        /* Radial glow behind card */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(0, 160, 220, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Card ── */
+        .clock-card {
+            position: relative;
+            z-index: 1;
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 20px;
+            padding: 3rem 2.5rem;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: var(--glow), inset 0 0 60px rgba(0, 0, 0, 0.4);
+            animation: fadeUp 0.8s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Top accent bar */
+        .clock-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 15%; right: 15%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            border-radius: 2px;
+        }
+
+        /* ── Label ── */
+        .clock-label {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--accent);
+            opacity: 0.75;
+            margin-bottom: 1.25rem;
+        }
+
+        /* ── Clock digits ── */
+        #watch {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2.2rem, 8vw, 3.8rem);
+            font-weight: 900;
+            color: var(--accent);
+            letter-spacing: 0.05em;
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.6), 0 0 50px rgba(0, 229, 255, 0.2);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { text-shadow: 0 0 20px rgba(0, 229, 255, 0.6), 0 0 50px rgba(0, 229, 255, 0.2); }
+            50%       { text-shadow: 0 0 30px rgba(0, 229, 255, 0.9), 0 0 70px rgba(0, 229, 255, 0.35); }
+        }
+
+        /* ── Divider ── */
+        .divider {
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.2), transparent);
+            margin: 1.75rem 0;
+        }
+
+        /* ── Date row ── */
+        .date-row {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+
+        .date-row span {
+            color: rgba(0, 229, 255, 0.55);
+        }
+
+        /* ── Corner decoration ── */
+        .corner {
+            position: absolute;
+            width: 14px; height: 14px;
+            border-color: var(--accent-dim);
+            border-style: solid;
+            opacity: 0.5;
+        }
+        .corner-tl { top: 12px; left: 12px;  border-width: 2px 0 0 2px; border-radius: 3px 0 0 0; }
+        .corner-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; border-radius: 0 3px 0 0; }
+        .corner-bl { bottom: 12px; left: 12px;  border-width: 0 0 2px 2px; border-radius: 0 0 0 3px; }
+        .corner-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-radius: 0 0 3px 0; }
+
+        /* ── Status dot ── */
+        .status-dot {
+            display: inline-block;
+            width: 7px; height: 7px;
+            background: #00e676;
+            border-radius: 50%;
+            margin-right: 6px;
+            box-shadow: 0 0 8px #00e676;
+            animation: blink 1.4s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.3; }
+        }
+
+        /* ── Responsive tweaks ── */
+        @media (max-width: 480px) {
+            .clock-card { padding: 2.25rem 1.5rem; border-radius: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container px-3">
+        <div class="clock-card mx-auto text-center">
+            <!-- Corner decorations -->
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <!-- Status -->
+            <div class="clock-label">
+                <span class="status-dot"></span>Live Feed
+            </div>
+
+            <!-- Main heading / clock -->
+            <h1 class="fw-bold mb-0" style="font-family:'Rajdhani',sans-serif; font-size:1rem; letter-spacing:.2em; text-transform:uppercase; color:#4a6080; margin-bottom:.5rem!important;">
+                The realtime is
+            </h1>
+            <div class="mt-2 mb-1">
+                <span id="watch">--:--:--</span>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Date -->
+            <div class="date-row" id="date-display">
+                &mdash;
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Live date display (vanilla, keeps the original JS untouched) -->
+    <script>
+        function updateDate() {
+            const now = new Date();
+            const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+            const parts = now.toLocaleDateString('en-US', opts).split(', ');
+            document.getElementById('date-display').innerHTML =
+                `<span>${parts[0]},</span> ${parts.slice(1).join(', ')}`;
+        }
+        updateDate();
+        setInterval(updateDate, 1000);
+    </script>
+
+    <!-- Original JS (clock logic lives here, unchanged) -->
+    <script src="index.js"></script>
+</body>
+</html>
